@@ -16,7 +16,6 @@
         body {
             font-family: 'Hind Siliguri', sans-serif;
             background-color: #f3f4f6;
-            overscroll-behavior-y: contain;
         }
         /* কাস্টম রেডিও কার্ড স্টাইল */
         .candidate-radio:checked + .candidate-card {
@@ -36,29 +35,9 @@
             border-radius: 50%;
             background: white;
         }
-        /* Pull to Refresh ইন্ডিকেটর */
-        #pullToRefresh {
-            height: 0;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            background-color: #ecfdf5;
-            color: #065f46;
-            font-size: 14px;
-            font-weight: 600;
-            transition: height 0.18s ease;
-        }
     </style>
 </head>
 <body class="text-gray-800 min-h-screen flex flex-col">
-
-    <!-- Pull to Refresh বার -->
-    <div id="pullToRefresh">
-        <i id="ptrIcon" class="ph-bold ph-arrow-down text-lg transition-transform duration-200"></i>
-        <span id="ptrText">রিফ্রেশ করতে নিচে টানুন...</span>
-    </div>
 
     <!-- লোডিং ওভারলে -->
     <div id="loadingOverlay" class="fixed inset-0 bg-white/90 z-50 flex flex-col items-center justify-center">
@@ -880,3 +859,113 @@
             const updated = JSON.parse(JSON.stringify(electionData));
             updated.totalVoters = 0;
             updated.positions.forEach(p => (p.candidates || []).forEach(c => c.votes = 0));
+            await saveElectionData(updated);
+            showToast('সব ভোট সফলভাবে রিসেট করা হয়েছে!', 'success');
+        });
+
+        document.getElementById('unlockDeviceBtn').addEventListener('click', () => {
+            localStorage.removeItem(DEVICE_VOTE_KEY);
+            renderBallot();
+            showToast('এই ডিভাইসের ভোট লক খোলা হয়েছে।', 'success');
+        });
+
+        window.updatePositionTitle = async function(posId) {
+            const val = document.getElementById(`pos-title-${posId}`).value.trim();
+            if (!val) return showToast('পদের নাম খালি রাখা যাবে না!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            if (pos) pos.title = val;
+            await saveElectionData(updated);
+            showToast('পদের নাম আপডেট হয়েছে!', 'success');
+        };
+
+        document.getElementById('addPositionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('newPositionTitle');
+            const title = input.value.trim();
+            if (!title) return showToast('নতুন পদের নাম লিখুন!', 'error');
+
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.positions.push({
+                id: `pos_${Date.now()}`,
+                title: title,
+                candidates: []
+            });
+            await saveElectionData(updated);
+            input.value = '';
+            showToast('নতুন পদ সফলভাবে যোগ করা হয়েছে! এখন প্রার্থী যোগ করুন।', 'success');
+        });
+
+        window.deletePosition = async function(posId) {
+            const ok = await showConfirm('পদ ডিলিট করবেন?', 'এই পদটি এবং এর অধীনে থাকা সকল প্রার্থী ও তাদের ভোট মুছে যাবে।');
+            if (!ok) return;
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.positions = updated.positions.filter(p => p.id !== posId);
+            await saveElectionData(updated);
+            showToast('পদটি সফলভাবে মুছে ফেলা হয়েছে!', 'success');
+        };
+
+        window.updateCandidateName = async function(posId, candId) {
+            const val = document.getElementById(`cand-name-${posId}-${candId}`).value.trim();
+            if (!val) return showToast('প্রার্থীর নাম খালি রাখা যাবে না!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            const cand = pos?.candidates?.find(c => c.id === candId);
+            if (cand) cand.name = val;
+            await saveElectionData(updated);
+            showToast('প্রার্থীর নাম আপডেট হয়েছে!', 'success');
+        };
+
+        window.addCandidate = async function(posId) {
+            const input = document.getElementById(`new-cand-${posId}`);
+            const val = input.value.trim();
+            if (!val) return showToast('নতুন প্রার্থীর নাম লিখুন!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            if (pos) {
+                pos.candidates = pos.candidates || [];
+                pos.candidates.push({ id: `c_${Date.now()}`, name: val, votes: 0 });
+            }
+            await saveElectionData(updated);
+            input.value = '';
+            showToast('নতুন প্রার্থী যোগ করা হয়েছে!', 'success');
+        };
+
+        window.deleteCandidate = async function(posId, candId) {
+            const ok = await showConfirm('প্রার্থী ডিলিট করবেন?', 'এই প্রার্থী এবং তার প্রাপ্ত ভোট তালিকা থেকে মুছে যাবে।');
+            if (!ok) return;
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            if (pos) pos.candidates = (pos.candidates || []).filter(c => c.id !== candId);
+            await saveElectionData(updated);
+            showToast('প্রার্থী মুছে ফেলা হয়েছে!', 'success');
+        };
+
+        document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('newAdminUser').value.trim();
+            const password = document.getElementById('newAdminPass').value.trim();
+            if (!username || !password) return;
+            if ((electionData.admins || []).some(a => a.username === username)) {
+                return showToast('এই ইউজারনেম ইতিমধ্যে আছে!', 'error');
+            }
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.admins.push({ username, password });
+            await saveElectionData(updated);
+            e.target.reset();
+            showToast('নতুন অ্যাডমিন যোগ করা হয়েছে!', 'success');
+        });
+
+        window.deleteAdmin = async function(username) {
+            const ok = await showConfirm('অ্যাডমিন ডিলিট করবেন?', `"${username}" কে অ্যাডমিন তালিকা থেকে মুছে ফেলা হবে?`);
+            if (!ok) return;
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.admins = (updated.admins || []).filter(a => a.username !== username);
+            await saveElectionData(updated);
+            showToast('অ্যাডমিন ডিলিট করা হয়েছে!', 'success');
+        };
+
+        window.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
+</body>
+</html>
