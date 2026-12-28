@@ -6,7 +6,7 @@
     <title>বেলগাছী প্রবাসী ঐক্য পরিষদ - অনলাইন নির্বাচন</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Hind Siliguri (বাংলা ফন্ট) -->
+    <!-- Google Fonts: Hind Siliguri -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,6 @@
             background-color: #f3f4f6;
             overscroll-behavior-y: contain;
         }
-        /* কাস্টম রেডিও কার্ড স্টাইল */
         .candidate-radio:checked + .candidate-card {
             border-color: #059669;
             background-color: #ecfdf5;
@@ -36,7 +35,6 @@
             border-radius: 50%;
             background: white;
         }
-        /* Pull to Refresh ইন্ডিকেটর */
         #ptrBar {
             height: 0;
             overflow: hidden;
@@ -69,7 +67,7 @@
         <p class="text-emerald-800 font-medium text-lg">ডেটা লোড হচ্ছে...</p>
     </div>
 
-    <!-- কাস্টম নোটিফিকেশন / টোস্ট -->
+    <!-- টোস্ট নোটিফিকেশন -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
         <div id="toastContent" class="flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-lg text-white font-medium">
             <i id="toastIcon" class="ph ph-check-circle text-xl"></i>
@@ -77,7 +75,7 @@
         </div>
     </div>
 
-    <!-- কাস্টম কনফার্মেশন মডাল -->
+    <!-- কনফার্মেশন মডাল -->
     <div id="confirmModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl transform transition-all">
             <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
@@ -106,7 +104,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-auto">
-                    <button id="manualRefreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition" title="ডেটা ও পেজ রিফ্রেশ করুন">
+                    <button id="manualRefreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition">
                         <i id="refreshBtnIcon" class="ph-bold ph-arrows-clockwise text-sm"></i>
                         রিফ্রেশ
                     </button>
@@ -117,7 +115,6 @@
                 </div>
             </div>
 
-            <!-- নেভিগেশন ট্যাব -->
             <nav class="flex gap-2 mt-4 bg-black/15 p-1 rounded-xl">
                 <button data-tab="vote" class="nav-tab flex-1 py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition bg-white text-emerald-800 shadow-sm">
                     <i class="ph-bold ph-hand-tap text-base"></i> ভোট দিন
@@ -132,45 +129,39 @@
         </div>
     </header>
 
-    <!-- মূল কন্টেন্ট -->
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
 
         <!-- ১. ভোট দিন ট্যাব -->
         <section id="tab-vote" class="tab-content space-y-6">
-            <!-- ভোটিং বন্ধ থাকলে নোটিশ -->
             <div id="votingClosedBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center shadow-sm">
                 <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
                     <i class="ph-fill ph-lock-key text-3xl"></i>
                 </div>
                 <h2 class="text-xl font-bold text-amber-900 mb-1">ভোটিং বর্তমানে বন্ধ আছে</h2>
-                <p class="text-amber-700 text-sm">অ্যাডমিন ভোটিং পুনরায় চালু না করা পর্যন্ত ভোট দেওয়া যাবে না। আপনি ফলাফল ট্যাবে গিয়ে বর্তমান ফলাফল দেখতে পারেন।</p>
+                <p class="text-amber-700 text-sm">অ্যাডমিন ভোটিং পুনরায় চালু না করা পর্যন্ত ভোট দেওয়া যাবে না।</p>
             </div>
 
-            <!-- ইতিমধ্যে ভোট দেওয়া হয়ে থাকলে নোটিশ -->
             <div id="alreadyVotedBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center shadow-sm">
                 <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="ph-fill ph-check-circle text-5xl"></i>
                 </div>
                 <h2 class="text-2xl font-bold text-emerald-900 mb-2">আপনার ভোট সফলভাবে গ্রহণ করা হয়েছে!</h2>
-                <p class="text-emerald-700 text-base mb-6">আপনি ইতিমধ্যে প্রতিটি পদের জন্য ভোট দিয়েছেন। এই ডিভাইস/কানেকশন থেকে পুনরায় ভোট দেওয়া যাবে না।</p>
+                <p class="text-emerald-700 text-base mb-6">আপনার ডিভাইস/IP থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে। এই ডিভাইস থেকে অন্য ব্রাউজারেও আর কোনো ভোট প্রদান করা যাবে না।</p>
                 <button onclick="switchTab('results')" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow transition">
-                    <i class="ph-bold ph-chart-bar"></i> লাইভ ফলাফল দেখুন
+                    <i class="ph-bold ph-chart-bar"></i> ফলাফল ট্যাবে যান
                 </button>
             </div>
 
-            <!-- ভোটিং ফর্ম -->
             <form id="votingForm" class="space-y-6">
                 <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
                     <i class="ph-fill ph-info text-blue-600 text-xl mt-0.5 shrink-0"></i>
                     <p class="text-sm text-blue-900">
-                        <strong>নির্দেশনা:</strong> কোড/টোকেন ছাড়াই ভোট দিতে পারবেন। প্রতিটি পদের জন্য শুধুমাত্র <strong>১ জন</strong> প্রার্থী নির্বাচন করুন (যেমন ১০টি পদ থাকলে ১০টি পদে ১টি করে ভোট)। শেষে <strong>"ভোট জমা দিন"</strong> চাপুন।
+                        <strong>নির্দেশনা:</strong> প্রতিটি পদের জন্য শুধুমাত্র <strong>১ জন</strong> প্রার্থী নির্বাচন করুন। শেষে <strong>"ভোট জমা দিন"</strong> চাপুন। এক ডিভাইস/IP থেকে একবারই ভোট দেওয়া যাবে।
                     </p>
                 </div>
 
-                <!-- পদ ও প্রার্থীদের তালিকা (JS দিয়ে রেন্ডার হবে) -->
                 <div id="ballotContainer" class="space-y-6"></div>
 
-                <!-- সাবমিট বাটন -->
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 sticky bottom-4 z-20 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <p class="text-sm text-gray-600 font-medium">
                         নির্বাচিত পদ: <span id="selectedCount" class="text-emerald-700 font-bold">০</span> / <span id="totalPosCount">৭</span>
@@ -184,44 +175,59 @@
 
         <!-- ২. লাইভ ফলাফল ট্যাব -->
         <section id="tab-results" class="tab-content hidden space-y-6">
-            <!-- সামারি কার্ড -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                        <i class="ph-fill ph-users-three text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 font-medium">মোট সদস্য</p>
-                        <p id="totalMembersDisplay" class="text-2xl font-bold text-gray-900">৫৭ জন</p>
-                    </div>
+            <!-- [নতুন যুক্ত] ফলাফল লুকানো থাকলে ভোটারদের জন্য ব্যানার -->
+            <div id="resultsHiddenBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-8 text-center shadow-sm">
+                <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="ph-fill ph-eye-slash text-4xl"></i>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                        <i class="ph-fill ph-archive-box text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 font-medium">মোট প্রদত্ত ভোট</p>
-                        <p id="totalVotersDisplay" class="text-2xl font-bold text-blue-700">০ জন</p>
-                    </div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
-                        <i class="ph-fill ph-percent text-2xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-500 font-medium">ভোট প্রদানের হার</p>
-                        <p id="turnoutPercentDisplay" class="text-2xl font-bold text-purple-700">০%</p>
-                    </div>
-                </div>
+                <h2 class="text-2xl font-bold text-indigo-900 mb-2">ফলাফল এখনো প্রকাশ করা হয়নি</h2>
+                <p class="text-indigo-700 text-base max-w-md mx-auto">নির্বাচনের উত্তেজনা ও স্বচ্ছতা ধরে রাখতে ফলাফল এখন লুকানো আছে। অ্যাডমিন প্রকাশ করলেই এখানে দেখা যাবে।</p>
             </div>
 
-            <!-- ফলাফল তালিকা -->
-            <div id="resultsContainer" class="space-y-5"></div>
+            <!-- [নতুন যুক্ত] শুধু অ্যাডমিন প্রিভিউ দেখছেন এমন নোটিশ -->
+            <div id="adminResultsPreviewBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-center gap-2.5 text-amber-900 text-sm font-medium">
+                <i class="ph-fill ph-shield-warning text-amber-600 text-xl shrink-0"></i>
+                <span>ফলাফল ভোটারদের জন্য <strong>লুকানো</strong> আছে। আপনি অ্যাডমিন হিসেবে লগইন থাকায় প্রিভিউ দেখছেন।</span>
+            </div>
+
+            <!-- [নতুন যুক্ত] ফলাফল কন্টেন্ট র‍্যাপার -->
+            <div id="resultsContentWrapper" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-users-three text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium">মোট সদস্য</p>
+                            <p id="totalMembersDisplay" class="text-2xl font-bold text-gray-900">৫৭ জন</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-archive-box text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium">মোট প্রদত্ত ভোট</p>
+                            <p id="totalVotersDisplay" class="text-2xl font-bold text-blue-700">০ জন</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-percent text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-medium">ভোট প্রদানের হার</p>
+                            <p id="turnoutPercentDisplay" class="text-2xl font-bold text-purple-700">০%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultsContainer" class="space-y-5"></div>
+            </div>
         </section>
 
         <!-- ৩. অ্যাডমিন ট্যাব -->
         <section id="tab-admin" class="tab-content hidden space-y-6">
-            <!-- অ্যাডমিন লগইন স্ক্রিন -->
             <div id="adminLoginView" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 mt-6">
                 <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <i class="ph-fill ph-shield-check text-3xl"></i>
@@ -245,9 +251,7 @@
                 </form>
             </div>
 
-            <!-- অ্যাডমিন ড্যাশবোর্ড -->
             <div id="adminDashboardView" class="hidden space-y-6">
-                <!-- অ্যাডমিন টপ বার -->
                 <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h2 class="text-xl font-bold text-gray-900">অ্যাডমিন কন্ট্রোল প্যানেল</h2>
@@ -271,23 +275,30 @@
                     </div>
                 </div>
 
-                <!-- ভোটিং কন্ট্রোল প্যানেল -->
+                <!-- ভোটিং কন্ট্রোল -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
                     <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                        <i class="ph-fill ph-sliders text-emerald-600"></i> ভোটিং কন্ট্রোল ও রিপোর্ট
+                        <i class="ph-fill ph-sliders text-emerald-600"></i> ভোটিং কন্ট্রোল, ফলাফল ও IP লক
                     </h3>
                     <div class="flex flex-wrap gap-3">
-                        <button id="exportCsvBtn" class="px-5 py-2.5 rounded-xl font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition flex items-center gap-2 shadow-sm">
-                            <i class="ph-bold ph-file-csv text-lg"></i> Excel/CSV ডাউনলোড
+                        <!-- [নতুন যুক্ত] ফলাফল প্রকাশ/লুকানোর বাটন -->
+                        <button id="toggleResultsBtn" type="button" class="px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 shadow-sm">
+                            <i class="ph-bold ph-eye"></i> ফলাফল প্রকাশ করুন
                         </button>
                         <button id="toggleVotingBtn" class="px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-amber-600 hover:bg-amber-700">
                             <i class="ph-bold ph-pause-circle"></i> ভোটিং বন্ধ করুন
                         </button>
+                        <button id="exportCsvBtn" class="px-5 py-2.5 rounded-xl font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition flex items-center gap-2 shadow-sm">
+                            <i class="ph-bold ph-file-csv text-lg"></i> Excel/CSV ডাউনলোড
+                        </button>
+                        <button id="unlockDeviceBtn" class="px-5 py-2.5 rounded-xl font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-2">
+                            <i class="ph-bold ph-arrow-counter-clockwise"></i> এই ডিভাইসের লক খুলুন
+                        </button>
+                        <button id="clearAllLocksBtn" class="px-5 py-2.5 rounded-xl font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition flex items-center gap-2">
+                            <i class="ph-bold ph-lock-open"></i> সব IP লক খুলুন (ভোট থাকবে)
+                        </button>
                         <button id="resetVotesBtn" class="px-5 py-2.5 rounded-xl font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition flex items-center gap-2">
                             <i class="ph-bold ph-trash"></i> সব ভোট রিসেট করুন
-                        </button>
-                        <button id="unlockDeviceBtn" class="px-5 py-2.5 rounded-xl font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-2" title="টেস্টিংয়ের জন্য এই ডিভাইস/লকের ভোট লক খুলুন">
-                            <i class="ph-bold ph-arrow-counter-clockwise"></i> এই ডিভাইসের লক খুলুন
                         </button>
                     </div>
                 </div>
@@ -301,7 +312,6 @@
                         <span class="text-xs text-gray-500">পরিবর্তন সাথে সাথে লাইভ আপডেট হবে</span>
                     </div>
 
-                    <!-- নতুন পদ যোগ করার ফর্ম -->
                     <form id="addPositionForm" class="flex flex-col sm:flex-row gap-3 mb-5 p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl">
                         <input type="text" id="newPositionTitle" required placeholder="নতুন পদের নাম লিখুন (যেমন: দপ্তর সম্পাদক)" class="flex-1 px-4 py-2.5 rounded-xl border border-emerald-200 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none">
                         <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 shrink-0 shadow-sm">
@@ -331,7 +341,6 @@
 
     </main>
 
-    <!-- ফুটার -->
     <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-500 mt-auto">
         <p>© ২০২৬ বেলগাছী প্রবাসী ঐক্য পরিষদ | সকল ডেটা রিয়েল-টাইমে সংরক্ষিত</p>
     </footer>
@@ -341,7 +350,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getDatabase, ref, set, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-        // --- Firebase কনফিগারেশন ---
         const firebaseConfig = {
             apiKey: "AIzaSyDa5VBaI9z-VsYFhQhNKeGArGbpKE9XEEc",
             authDomain: "belgachi-vote.firebaseapp.com",
@@ -354,77 +362,24 @@
         };
 
         const DEFAULT_TOTAL_MEMBERS = 57;
-        const DEVICE_VOTE_KEY = 'belgachi_vote_device_voted_v2';
-        const DEVICE_FP_KEY = 'belgachi_vote_fp_key_v1';
+        const DEVICE_VOTE_KEY = 'belgachi_vote_device_voted_v3';
 
         const DEFAULT_ELECTION_DATA = {
             isOpen: true,
+            showResults: false, // [নতুন যুক্ত] ডিফল্টভাবে ফলাফল লুকানো থাকবে
             totalMembers: DEFAULT_TOTAL_MEMBERS,
             totalVoters: 0,
             voterLocks: {},
             positions: [
-                {
-                    id: 'pos_1',
-                    title: 'সভাপতি',
-                    candidates: [
-                        { id: 'c_1_1', name: 'রহমান', votes: 0 },
-                        { id: 'c_1_2', name: 'আকাশ', votes: 0 },
-                        { id: 'c_1_3', name: 'কবির', votes: 0 }
-                    ]
-                },
-                {
-                    id: 'pos_2',
-                    title: 'পরিচালক',
-                    candidates: [
-                        { id: 'c_2_1', name: 'রহিম', votes: 0 },
-                        { id: 'c_2_2', name: 'করিম', votes: 0 },
-                        { id: 'c_2_3', name: 'জব্বার', votes: 0 }
-                    ]
-                },
-                {
-                    id: 'pos_3',
-                    title: 'সহ-সভাপতি',
-                    candidates: [
-                        { id: 'c_3_1', name: 'প্রার্থী ১', votes: 0 },
-                        { id: 'c_3_2', name: 'প্রার্থী ২', votes: 0 }
-                    ]
-                },
-                {
-                    id: 'pos_4',
-                    title: 'সাধারণ সম্পাদক',
-                    candidates: [
-                        { id: 'c_4_1', name: 'প্রার্থী ১', votes: 0 },
-                        { id: 'c_4_2', name: 'প্রার্থী ২', votes: 0 }
-                    ]
-                },
-                {
-                    id: 'pos_5',
-                    title: 'কোষাধ্যক্ষ',
-                    candidates: [
-                        { id: 'c_5_1', name: 'প্রার্থী ১', votes: 0 },
-                        { id: 'c_5_2', name: 'প্রার্থী ২', votes: 0 }
-                    ]
-                },
-                {
-                    id: 'pos_6',
-                    title: 'সাংগঠনিক সম্পাদক',
-                    candidates: [
-                        { id: 'c_6_1', name: 'প্রার্থী ১', votes: 0 },
-                        { id: 'c_6_2', name: 'প্রার্থী ২', votes: 0 }
-                    ]
-                },
-                {
-                    id: 'pos_7',
-                    title: 'প্রচার সম্পাদক',
-                    candidates: [
-                        { id: 'c_7_1', name: 'প্রার্থী ১', votes: 0 },
-                        { id: 'c_7_2', name: 'প্রার্থী ২', votes: 0 }
-                    ]
-                }
+                { id: 'pos_1', title: 'সভাপতি', candidates: [{ id: 'c_1_1', name: 'রহমান', votes: 0 }, { id: 'c_1_2', name: 'আকাশ', votes: 0 }, { id: 'c_1_3', name: 'কবির', votes: 0 }] },
+                { id: 'pos_2', title: 'পরিচালক', candidates: [{ id: 'c_2_1', name: 'রহিম', votes: 0 }, { id: 'c_2_2', name: 'করিম', votes: 0 }, { id: 'c_2_3', name: 'জব্বার', votes: 0 }] },
+                { id: 'pos_3', title: 'সহ-সভাপতি', candidates: [{ id: 'c_3_1', name: 'প্রার্থী ১', votes: 0 }, { id: 'c_3_2', name: 'প্রার্থী ২', votes: 0 }] },
+                { id: 'pos_4', title: 'সাধারণ সম্পাদক', candidates: [{ id: 'c_4_1', name: 'প্রার্থী ১', votes: 0 }, { id: 'c_4_2', name: 'প্রার্থী ২', votes: 0 }] },
+                { id: 'pos_5', title: 'কোষাধ্যক্ষ', candidates: [{ id: 'c_5_1', name: 'প্রার্থী ১', votes: 0 }, { id: 'c_5_2', name: 'প্রার্থী ২', votes: 0 }] },
+                { id: 'pos_6', title: 'সাংগঠনিক সম্পাদক', candidates: [{ id: 'c_6_1', name: 'প্রার্থী ১', votes: 0 }, { id: 'c_6_2', name: 'প্রার্থী ২', votes: 0 }] },
+                { id: 'pos_7', title: 'প্রচার সম্পাদক', candidates: [{ id: 'c_7_1', name: 'প্রার্থী ১', votes: 0 }, { id: 'c_7_2', name: 'প্রার্থী ২', votes: 0 }] }
             ],
-            admins: [
-                { username: 'admin', password: '1234' }
-            ]
+            admins: [{ username: 'admin', password: '1234' }]
         };
 
         let db = null;
@@ -432,33 +387,28 @@
         let electionData = JSON.parse(JSON.stringify(DEFAULT_ELECTION_DATA));
         let loggedInAdmin = null;
         let currentTab = 'vote';
+        let currentPublicIP = '';
 
-        function getDeviceFingerprintKey() {
-            let existing = localStorage.getItem(DEVICE_FP_KEY);
-            if (!existing) {
-                const raw = [
-                    navigator.userAgent || '',
-                    navigator.language || '',
-                    screen.width || '',
-                    screen.height || '',
-                    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-                    Math.random().toString(36).slice(2, 10)
-                ].join('|');
-                let hash = 0;
-                for (let i = 0; i < raw.length; i++) {
-                    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-                    hash |= 0;
+        async function fetchPublicIP() {
+            if (currentPublicIP) return currentPublicIP;
+            try {
+                const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ip) {
+                    currentPublicIP = 'ip_' + data.ip.replace(/\./g, '_').replace(/:/g, '_');
+                    return currentPublicIP;
                 }
-                existing = 'fp_' + Math.abs(hash).toString(36);
-                localStorage.setItem(DEVICE_FP_KEY, existing);
+            } catch (e) {
+                console.warn('Public IP পাওয়া যায়নি:', e);
             }
-            return existing;
+            return '';
         }
 
         function hasDeviceAlreadyVoted() {
             if (localStorage.getItem(DEVICE_VOTE_KEY) === 'true') return true;
-            const fp = getDeviceFingerprintKey();
-            return Boolean(electionData.voterLocks && electionData.voterLocks[fp]);
+            const locks = electionData.voterLocks || {};
+            if (currentPublicIP && locks[currentPublicIP]) return true;
+            return false;
         }
 
         function toBanglaNumber(num) {
@@ -540,6 +490,8 @@
                 renderAll();
             }, 5000);
 
+            await fetchPublicIP();
+
             try {
                 const app = initializeApp(firebaseConfig);
                 db = getDatabase(app);
@@ -551,6 +503,7 @@
                         const val = snapshot.val();
                         electionData = {
                             isOpen: val.isOpen !== undefined ? val.isOpen : true,
+                            showResults: val.showResults === true, // [নতুন যুক্ত]
                             totalMembers: Number(val.totalMembers) > 0 ? Number(val.totalMembers) : DEFAULT_TOTAL_MEMBERS,
                             totalVoters: val.totalVoters || 0,
                             voterLocks: val.voterLocks && typeof val.voterLocks === 'object' ? val.voterLocks : {},
@@ -676,7 +629,6 @@
             document.getElementById('selectedCount').textContent = toBanglaNumber(count);
         };
 
-        // ভোট জমা দেওয়া (প্রতি পদে ১টি ভোট + ডিভাইস/ফিংগারপ্রিন্ট লক)
         document.getElementById('votingForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
@@ -684,8 +636,11 @@
                 showToast('ভোটিং বর্তমানে বন্ধ আছে!', 'error');
                 return;
             }
+
+            await fetchPublicIP();
+
             if (hasDeviceAlreadyVoted()) {
-                showToast('এই ডিভাইস থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে।', 'error');
+                showToast('আপনার ডিভাইস/IP থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে।', 'error');
                 renderBallot();
                 return;
             }
@@ -700,7 +655,6 @@
                 return;
             }
 
-            const fp = getDeviceFingerprintKey();
             const btn = document.getElementById('submitVoteBtn');
             btn.disabled = true;
             btn.innerHTML = `<div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> জমা হচ্ছে...`;
@@ -709,14 +663,17 @@
                 if (electionRef) {
                     const result = await runTransaction(electionRef, (currentData) => {
                         if (!currentData) return currentData;
-                        if (currentData.isOpen === false) {
-                            throw new Error("CLOSED");
-                        }
+                        if (currentData.isOpen === false) throw new Error("CLOSED");
+
                         currentData.voterLocks = currentData.voterLocks || {};
-                        if (currentData.voterLocks[fp]) {
+                        if (currentPublicIP && currentData.voterLocks[currentPublicIP]) {
                             throw new Error("ALREADY_VOTED");
                         }
-                        currentData.voterLocks[fp] = Date.now();
+
+                        if (currentPublicIP) {
+                            currentData.voterLocks[currentPublicIP] = Date.now();
+                        }
+
                         currentData.totalVoters = (currentData.totalVoters || 0) + 1;
                         currentData.positions = (currentData.positions || []).map(pos => {
                             const chosenId = selectedMap[pos.id];
@@ -730,9 +687,7 @@
                         return currentData;
                     });
 
-                    if (!result.committed) {
-                        throw new Error("NOT_COMMITTED");
-                    }
+                    if (!result.committed) throw new Error("NOT_COMMITTED");
                 }
 
                 localStorage.setItem(DEVICE_VOTE_KEY, 'true');
@@ -744,7 +699,7 @@
                     showToast('ভোটিং বন্ধ হয়ে গেছে!', 'error');
                 } else if (err.message === 'ALREADY_VOTED') {
                     localStorage.setItem(DEVICE_VOTE_KEY, 'true');
-                    showToast('এই ডিভাইস থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে।', 'error');
+                    showToast('আপনার ডিভাইস/IP থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে।', 'error');
                     renderBallot();
                 } else {
                     showToast('ভোট জমা দিতে সমস্যা হয়েছে।', 'error');
@@ -756,422 +711,14 @@
         });
 
         function renderResults() {
-            const totalMembers = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
-            const totalVoters = electionData.totalVoters || 0;
-            const turnout = Math.min(100, Math.round((totalVoters / totalMembers) * 100));
+            // [নতুন যুক্ত] অ্যাডমিন প্রকাশ না করলে ভোটারদের কাছে ফলাফল লুকানো থাকবে
+            const hiddenBanner = document.getElementById('resultsHiddenBanner');
+            const previewBanner = document.getElementById('adminResultsPreviewBanner');
+            const contentWrapper = document.getElementById('resultsContentWrapper');
 
-            document.getElementById('totalMembersDisplay').textContent = `${toBanglaNumber(totalMembers)} জন`;
-            document.getElementById('totalVotersDisplay').textContent = `${toBanglaNumber(totalVoters)} জন`;
-            document.getElementById('turnoutPercentDisplay').textContent = `${toBanglaNumber(turnout)}%`;
+            const isPublic = electionData.showResults === true;
+            const isAdmin = Boolean(loggedInAdmin);
 
-            const container = document.getElementById('resultsContainer');
-            container.innerHTML = electionData.positions.map((pos, idx) => {
-                const candidates = pos.candidates || [];
-                const posTotalVotes = candidates.reduce((sum, c) => sum + (c.votes || 0), 0);
-                const maxVotes = candidates.length ? Math.max(...candidates.map(c => c.votes || 0)) : 0;
-
-                return `
-                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-                        <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
-                            <h3 class="text-lg font-bold text-gray-900">${toBanglaNumber(idx + 1)}. ${pos.title}</h3>
-                            <span class="text-xs font-semibold text-gray-500">মোট ভোট: ${toBanglaNumber(posTotalVotes)}</span>
-                        </div>
-                        <div class="space-y-4">
-                            ${candidates.map(cand => {
-                                const votes = cand.votes || 0;
-                                const pct = posTotalVotes > 0 ? Math.round((votes / posTotalVotes) * 100) : 0;
-                                const isLeading = votes > 0 && votes === maxVotes;
-                                return `
-                                    <div>
-                                        <div class="flex items-center justify-between text-sm mb-1.5">
-                                            <span class="font-semibold text-gray-800 flex items-center gap-1.5">
-                                                ${cand.name}
-                                                ${isLeading ? '<span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">এগিয়ে</span>' : ''}
-                                            </span>
-                                            <span class="font-bold text-gray-900">
-                                                ${toBanglaNumber(votes)} ভোট <span class="text-gray-500 font-medium">(${toBanglaNumber(pct)}%)</span>
-                                            </span>
-                                        </div>
-                                        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
-                                            <div class="h-full rounded-full transition-all duration-500 ${isLeading ? 'bg-emerald-600' : 'bg-teal-400'}" style="width: ${pct}%"></div>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function exportResultsToCSV() {
-            const totalMembers = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
-            const rows = [
-                ['পদ', 'প্রার্থী', 'ভোট সংখ্যা', 'শতকরা (%)', 'মোট প্রদত্ত ভোটার', 'মোট সদস্য']
-            ];
-
-            const totalVoters = electionData.totalVoters || 0;
-
-            electionData.positions.forEach(pos => {
-                const candidates = pos.candidates || [];
-                const posTotalVotes = candidates.reduce((sum, c) => sum + (c.votes || 0), 0);
-
-                candidates.forEach(cand => {
-                    const votes = cand.votes || 0;
-                    const pct = posTotalVotes > 0 ? ((votes / posTotalVotes) * 100).toFixed(1) : '0.0';
-                    rows.push([
-                        pos.title,
-                        cand.name,
-                        votes,
-                        `${pct}%`,
-                        totalVoters,
-                        totalMembers
-                    ]);
-                });
-            });
-
-            const csvContent = rows
-                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-                .join('\n');
-
-            const bom = '\uFEFF';
-            const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            const dateStr = new Date().toISOString().slice(0, 10);
-
-            link.href = url;
-            link.download = `belgachi-vote-results-${dateStr}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            showToast('ফলাফলের CSV ফাইল ডাউনলোড হয়েছে!', 'success');
-        }
-
-        document.getElementById('exportCsvBtn').addEventListener('click', exportResultsToCSV);
-
-        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const user = document.getElementById('adminUsernameInput').value.trim();
-            const pass = document.getElementById('adminPasswordInput').value.trim();
-            const errorEl = document.getElementById('adminLoginError');
-
-            const found = (electionData.admins || []).find(a => a.username === user && a.password === pass);
-            if (found) {
-                loggedInAdmin = found.username;
-                errorEl.classList.add('hidden');
-                document.getElementById('adminLoginForm').reset();
-                renderAdminPanel();
-                showToast('অ্যাডমিন প্যানেলে স্বাগতম!', 'success');
-            } else {
-                errorEl.textContent = 'ভুল ইউজারনেম অথবা পাসওয়ার্ড!';
-                errorEl.classList.remove('hidden');
-            }
-        });
-
-        document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-            loggedInAdmin = null;
-            renderAdminPanel();
-            showToast('সফলভাবে লগআউট হয়েছেন।', 'info');
-        });
-
-        function renderAdminPanel() {
-            const loginView = document.getElementById('adminLoginView');
-            const dashView = document.getElementById('adminDashboardView');
-
-            if (!loggedInAdmin) {
-                loginView.classList.remove('hidden');
-                dashView.classList.add('hidden');
-                return;
-            }
-
-            loginView.classList.add('hidden');
-            dashView.classList.remove('hidden');
-            document.getElementById('currentAdminName').textContent = loggedInAdmin;
-
-            const membersInput = document.getElementById('totalMembersInput');
-            if (membersInput && document.activeElement !== membersInput) {
-                membersInput.value = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
-            }
-
-            const toggleBtn = document.getElementById('toggleVotingBtn');
-            if (electionData.isOpen) {
-                toggleBtn.className = 'px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-amber-600 hover:bg-amber-700';
-                toggleBtn.innerHTML = `<i class="ph-bold ph-pause-circle"></i> ভোটিং বন্ধ করুন`;
-            } else {
-                toggleBtn.className = 'px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700';
-                toggleBtn.innerHTML = `<i class="ph-bold ph-play-circle"></i> ভোটিং চালু করুন`;
-            }
-
-            const posContainer = document.getElementById('adminPositionsContainer');
-            posContainer.innerHTML = electionData.positions.map((pos, pIdx) => `
-                <div class="border border-gray-200 rounded-xl p-4 bg-gray-50/50 space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <span class="font-bold text-emerald-700 shrink-0">পদ ${toBanglaNumber(pIdx + 1)}:</span>
-                        <input type="text" value="${pos.title}" id="pos-title-${pos.id}" class="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white font-semibold text-gray-800 focus:border-emerald-500 outline-none">
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="updatePositionTitle('${pos.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition">নাম সেভ</button>
-                            <button onclick="deletePosition('${pos.id}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-medium rounded-lg transition flex items-center gap-1" title="পদ মুছুন">
-                                <i class="ph-bold ph-trash"></i> মুছুন
-                            </button>
-                        </div>
-                    </div>
-                    <div class="space-y-2 pl-0 sm:pl-4">
-                        ${(pos.candidates || []).map(cand => `
-                            <div class="flex items-center gap-2">
-                                <input type="text" value="${cand.name}" id="cand-name-${pos.id}-${cand.id}" class="flex-1 px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-sm focus:border-emerald-500 outline-none">
-                                <span class="text-xs font-semibold text-gray-500 shrink-0 w-14 text-right">${toBanglaNumber(cand.votes || 0)} ভোট</span>
-                                <button onclick="updateCandidateName('${pos.id}', '${cand.id}')" class="p-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition" title="সেভ"><i class="ph-bold ph-floppy-disk"></i></button>
-                                <button onclick="deleteCandidate('${pos.id}', '${cand.id}')" class="p-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg transition" title="মুছুন"><i class="ph-bold ph-trash"></i></button>
-                            </div>
-                        `).join('')}
-                        <div class="flex items-center gap-2 pt-2">
-                            <input type="text" id="new-cand-${pos.id}" placeholder="নতুন প্রার্থীর নাম..." class="flex-1 px-3 py-1.5 rounded-lg border border-dashed border-gray-300 bg-white text-sm focus:border-emerald-500 outline-none">
-                            <button onclick="addCandidate('${pos.id}')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-900 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1 shrink-0">
-                                <i class="ph-bold ph-plus"></i> প্রার্থী যোগ
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-
-            const adminList = document.getElementById('adminListContainer');
-            adminList.innerHTML = (electionData.admins || []).map(adm => `
-                <div class="flex items-center justify-between px-4 py-3 bg-white">
-                    <div class="flex items-center gap-2.5">
-                        <i class="ph-fill ph-user-circle text-2xl text-emerald-600"></i>
-                        <span class="font-semibold text-gray-800">${adm.username}</span>
-                        ${adm.username === loggedInAdmin ? '<span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">আপনি</span>' : ''}
-                    </div>
-                    ${adm.username !== 'admin' && adm.username !== loggedInAdmin ? `
-                        <button onclick="deleteAdmin('${adm.username}')" class="px-3 py-1 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition">ডিলিট</button>
-                    ` : '<span class="text-xs text-gray-400">সংরক্ষিত</span>'}
-                </div>
-            `).join('');
-        }
-
-        document.getElementById('saveMembersBtn').addEventListener('click', async () => {
-            const val = parseInt(document.getElementById('totalMembersInput').value, 10);
-            if (!val || val < 1) {
-                return showToast('সঠিক সদস্য সংখ্যা লিখুন!', 'error');
-            }
-            const updated = { ...electionData, totalMembers: val };
-            await saveElectionData(updated);
-            showToast(`মোট সদস্য সংখ্যা ${toBanglaNumber(val)} জন সেভ হয়েছে!`, 'success');
-        });
-
-        document.getElementById('toggleVotingBtn').addEventListener('click', async () => {
-            const updated = { ...electionData, isOpen: !electionData.isOpen };
-            await saveElectionData(updated);
-            showToast(updated.isOpen ? 'ভোটিং চালু করা হয়েছে!' : 'ভোটিং বন্ধ করা হয়েছে!', 'info');
-        });
-
-        document.getElementById('resetVotesBtn').addEventListener('click', async () => {
-            const ok = await showConfirm('সব ভোট রিসেট করবেন?', 'সব প্রার্থীর ভোট ০ হয়ে যাবে, মোট ভোটার ও ডিভাইস লক রিসেট হবে।');
-            if (!ok) return;
-            const updated = JSON.parse(JSON.stringify(electionData));
-            updated.totalVoters = 0;
-            updated.voterLocks = {};
-            updated.positions.forEach(p => (p.candidates || []).forEach(c => c.votes = 0));
-            localStorage.removeItem(DEVICE_VOTE_KEY);
-            await saveElectionData(updated);
-            showToast('সব ভোট সফলভাবে রিসেট করা হয়েছে!', 'success');
-        });
-
-        document.getElementById('unlockDeviceBtn').addEventListener('click', async () => {
-            const fp = getDeviceFingerprintKey();
-            localStorage.removeItem(DEVICE_VOTE_KEY);
-            const updated = JSON.parse(JSON.stringify(electionData));
-            if (updated.voterLocks && updated.voterLocks[fp]) {
-                delete updated.voterLocks[fp];
-                await saveElectionData(updated);
-            } else {
-                renderBallot();
-            }
-            showToast('এই ডিভাইসের ভোট লক খোলা হয়েছে।', 'success');
-        });
-
-        window.updatePositionTitle = async function(posId) {
-            const val = document.getElementById(`pos-title-${posId}`).value.trim();
-            if (!val) return showToast('পদের নাম খালি রাখা যাবে না!', 'error');
-            const updated = JSON.parse(JSON.stringify(electionData));
-            const pos = updated.positions.find(p => p.id === posId);
-            if (pos) pos.title = val;
-            await saveElectionData(updated);
-            showToast('পদের নাম আপডেট হয়েছে!', 'success');
-        };
-
-        document.getElementById('addPositionForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const input = document.getElementById('newPositionTitle');
-            const title = input.value.trim();
-            if (!title) return showToast('নতুন পদের নাম লিখুন!', 'error');
-
-            const updated = JSON.parse(JSON.stringify(electionData));
-            updated.positions.push({
-                id: `pos_${Date.now()}`,
-                title: title,
-                candidates: []
-            });
-            await saveElectionData(updated);
-            input.value = '';
-            showToast('নতুন পদ সফলভাবে যোগ করা হয়েছে! এখন প্রার্থী যোগ করুন।', 'success');
-        });
-
-        window.deletePosition = async function(posId) {
-            const ok = await showConfirm('পদ ডিলিট করবেন?', 'এই পদটি এবং এর অধীনে থাকা সকল প্রার্থী ও তাদের ভোট মুছে যাবে।');
-            if (!ok) return;
-            const updated = JSON.parse(JSON.stringify(electionData));
-            updated.positions = updated.positions.filter(p => p.id !== posId);
-            await saveElectionData(updated);
-            showToast('পদটি সফলভাবে মুছে ফেলা হয়েছে!', 'success');
-        };
-
-        window.updateCandidateName = async function(posId, candId) {
-            const val = document.getElementById(`cand-name-${posId}-${candId}`).value.trim();
-            if (!val) return showToast('প্রার্থীর নাম খালি রাখা যাবে না!', 'error');
-            const updated = JSON.parse(JSON.stringify(electionData));
-            const pos = updated.positions.find(p => p.id === posId);
-            const cand = pos?.candidates?.find(c => c.id === candId);
-            if (cand) cand.name = val;
-            await saveElectionData(updated);
-            showToast('প্রার্থীর নাম আপডেট হয়েছে!', 'success');
-        };
-
-        window.addCandidate = async function(posId) {
-            const input = document.getElementById(`new-cand-${posId}`);
-            const val = input.value.trim();
-            if (!val) return showToast('নতুন প্রার্থীর নাম লিখুন!', 'error');
-            const updated = JSON.parse(JSON.stringify(electionData));
-            const pos = updated.positions.find(p => p.id === posId);
-            if (pos) {
-                pos.candidates = pos.candidates || [];
-                pos.candidates.push({ id: `c_${Date.now()}`, name: val, votes: 0 });
-            }
-            await saveElectionData(updated);
-            input.value = '';
-            showToast('নতুন প্রার্থী যোগ করা হয়েছে!', 'success');
-        };
-
-        window.deleteCandidate = async function(posId, candId) {
-            const ok = await showConfirm('প্রার্থী ডিলিট করবেন?', 'এই প্রার্থী এবং তার প্রাপ্ত ভোট তালিকা থেকে মুছে যাবে।');
-            if (!ok) return;
-            const updated = JSON.parse(JSON.stringify(electionData));
-            const pos = updated.positions.find(p => p.id === posId);
-            if (pos) pos.candidates = (pos.candidates || []).filter(c => c.id !== candId);
-            await saveElectionData(updated);
-            showToast('প্রার্থী মুছে ফেলা হয়েছে!', 'success');
-        };
-
-        document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const username = document.getElementById('newAdminUser').value.trim();
-            const password = document.getElementById('newAdminPass').value.trim();
-            if (!username || !password) return;
-            if ((electionData.admins || []).some(a => a.username === username)) {
-                return showToast('এই ইউজারনেম ইতিমধ্যে আছে!', 'error');
-            }
-            const updated = JSON.parse(JSON.stringify(electionData));
-            updated.admins.push({ username, password });
-            await saveElectionData(updated);
-            e.target.reset();
-            showToast('নতুন অ্যাডমিন যোগ করা হয়েছে!', 'success');
-        });
-
-        window.deleteAdmin = async function(username) {
-            const ok = await showConfirm('অ্যাডমিন ডিলিট করবেন?', `"${username}" কে অ্যাডমিন তালিকা থেকে মুছে ফেলা হবে?`);
-            if (!ok) return;
-            const updated = JSON.parse(JSON.stringify(electionData));
-            updated.admins = (updated.admins || []).filter(a => a.username !== username);
-            await saveElectionData(updated);
-            showToast('অ্যাডমিন ডিলিট করা হয়েছে!', 'success');
-        };
-
-        // --- Refresh System (Pull-to-Refresh + Manual Button) ---
-        function triggerRefresh() {
-            const icon = document.getElementById('refreshBtnIcon');
-            if (icon) icon.classList.add('animate-spin');
-            renderAll();
-            setTimeout(() => {
-                window.location.reload();
-            }, 220);
-        }
-
-        document.getElementById('manualRefreshBtn')?.addEventListener('click', triggerRefresh);
-
-        function initPullToRefresh() {
-            const bar = document.getElementById('ptrBar');
-            const text = document.getElementById('ptrText');
-            const icon = document.getElementById('ptrIcon');
-            if (!bar || !text || !icon) return;
-
-            let startY = 0;
-            let pulling = false;
-            let refreshing = false;
-            const threshold = 110;
-
-            const resetBar = () => {
-                bar.style.height = '0px';
-                icon.className = 'ph-bold ph-arrow-down text-lg transition-transform duration-200';
-                text.textContent = 'রিফ্রেশ করতে নিচে টানুন...';
-                pulling = false;
-            };
-
-            window.addEventListener('touchstart', (e) => {
-                if (refreshing || window.scrollY > 0) return;
-                if (document.getElementById('confirmModal')?.classList.contains('flex')) return;
-                startY = e.touches[0].clientY;
-                pulling = true;
-            }, { passive: true });
-
-            window.addEventListener('touchmove', (e) => {
-                if (!pulling || refreshing) return;
-                if (window.scrollY > 0) {
-                    resetBar();
-                    return;
-                }
-                const diff = e.touches[0].clientY - startY;
-                if (diff > 12) {
-                    bar.style.height = Math.min(diff * 0.52, 60) + 'px';
-                    if (diff >= threshold) {
-                        text.textContent = 'ছেড়ে দিন, রিফ্রেশ হবে...';
-                        icon.classList.add('ready');
-                    } else {
-                        text.textContent = 'রিফ্রেশ করতে নিচে টানুন...';
-                        icon.classList.remove('ready');
-                    }
-                }
-            }, { passive: true });
-
-            const finishTouch = (e) => {
-                if (!pulling || refreshing) return;
-                const endY = e.changedTouches?.[0]?.clientY ?? startY;
-                const diff = endY - startY;
-                pulling = false;
-
-                if (diff >= threshold && window.scrollY === 0) {
-                    refreshing = true;
-                    bar.style.height = '48px';
-                    text.textContent = 'রিফ্রেশ হচ্ছে...';
-                    icon.className = 'ph-bold ph-spinner animate-spin text-lg';
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 220);
-                } else {
-                    resetBar();
-                }
-            };
-
-            window.addEventListener('touchend', finishTouch, { passive: true });
-            window.addEventListener('touchcancel', resetBar, { passive: true });
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            initPullToRefresh();
-            initFirebase();
-        });
-    </script>
-</body>
-</html>
+            hiddenBanner?.classList.toggle('hidden', isPublic || isAdmin);
+            previewBanner?.classList.toggle('hidden', isPublic || !isAdmin);
+            contentWrapper?.classList.toggle('hidden', !isPublic && !isAdmin);
