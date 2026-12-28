@@ -722,3 +722,411 @@
             hiddenBanner?.classList.toggle('hidden', isPublic || isAdmin);
             previewBanner?.classList.toggle('hidden', isPublic || !isAdmin);
             contentWrapper?.classList.toggle('hidden', !isPublic && !isAdmin);
+            if (!isPublic && !isAdmin) return;
+
+            const totalMembers = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
+            const totalVoters = electionData.totalVoters || 0;
+            const turnout = Math.min(100, Math.round((totalVoters / totalMembers) * 100));
+
+            document.getElementById('totalMembersDisplay').textContent = `${toBanglaNumber(totalMembers)} জন`;
+            document.getElementById('totalVotersDisplay').textContent = `${toBanglaNumber(totalVoters)} জন`;
+            document.getElementById('turnoutPercentDisplay').textContent = `${toBanglaNumber(turnout)}%`;
+
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = electionData.positions.map((pos, idx) => {
+                const candidates = pos.candidates || [];
+                const posTotalVotes = candidates.reduce((sum, c) => sum + (c.votes || 0), 0);
+                const maxVotes = candidates.length ? Math.max(...candidates.map(c => c.votes || 0)) : 0;
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                        <div class="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+                            <h3 class="text-lg font-bold text-gray-900">${toBanglaNumber(idx + 1)}. ${pos.title}</h3>
+                            <span class="text-xs font-semibold text-gray-500">মোট ভোট: ${toBanglaNumber(posTotalVotes)}</span>
+                        </div>
+                        <div class="space-y-4">
+                            ${candidates.map(cand => {
+                                const votes = cand.votes || 0;
+                                const pct = posTotalVotes > 0 ? Math.round((votes / posTotalVotes) * 100) : 0;
+                                const isLeading = votes > 0 && votes === maxVotes;
+                                return `
+                                    <div>
+                                        <div class="flex items-center justify-between text-sm mb-1.5">
+                                            <span class="font-semibold text-gray-800 flex items-center gap-1.5">
+                                                ${cand.name}
+                                                ${isLeading ? '<span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">এগিয়ে</span>' : ''}
+                                            </span>
+                                            <span class="font-bold text-gray-900">
+                                                ${toBanglaNumber(votes)} ভোট <span class="text-gray-500 font-medium">(${toBanglaNumber(pct)}%)</span>
+                                            </span>
+                                        </div>
+                                        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-500 ${isLeading ? 'bg-emerald-600' : 'bg-teal-400'}" style="width: ${pct}%"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportResultsToCSV() {
+            const totalMembers = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
+            const rows = [['পদ', 'প্রার্থী', 'ভোট সংখ্যা', 'শতকরা (%)', 'মোট প্রদত্ত ভোটার', 'মোট সদস্য']];
+            const totalVoters = electionData.totalVoters || 0;
+
+            electionData.positions.forEach(pos => {
+                const candidates = pos.candidates || [];
+                const posTotalVotes = candidates.reduce((sum, c) => sum + (c.votes || 0), 0);
+                candidates.forEach(cand => {
+                    const votes = cand.votes || 0;
+                    const pct = posTotalVotes > 0 ? ((votes / posTotalVotes) * 100).toFixed(1) : '0.0';
+                    rows.push([pos.title, cand.name, votes, `${pct}%`, totalVoters, totalMembers]);
+                });
+            });
+
+            const csvContent = rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `belgachi-vote-results-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('ফলাফলের CSV ফাইল ডাউনলোড হয়েছে!', 'success');
+        }
+
+        document.getElementById('exportCsvBtn').addEventListener('click', exportResultsToCSV);
+
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('adminUsernameInput').value.trim();
+            const pass = document.getElementById('adminPasswordInput').value.trim();
+            const errorEl = document.getElementById('adminLoginError');
+
+            const found = (electionData.admins || []).find(a => a.username === user && a.password === pass);
+            if (found) {
+                loggedInAdmin = found.username;
+                errorEl.classList.add('hidden');
+                document.getElementById('adminLoginForm').reset();
+                renderAll();
+                showToast('অ্যাডমিন প্যানেলে স্বাগতম!', 'success');
+            } else {
+                errorEl.textContent = 'ভুল ইউজারনেম অথবা পাসওয়ার্ড!';
+                errorEl.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+            loggedInAdmin = null;
+            renderAll();
+            showToast('সফলভাবে লগআউট হয়েছেন।', 'info');
+        });
+
+        function renderAdminPanel() {
+            const loginView = document.getElementById('adminLoginView');
+            const dashView = document.getElementById('adminDashboardView');
+
+            if (!loggedInAdmin) {
+                loginView.classList.remove('hidden');
+                dashView.classList.add('hidden');
+                return;
+            }
+
+            loginView.classList.add('hidden');
+            dashView.classList.remove('hidden');
+            document.getElementById('currentAdminName').textContent = loggedInAdmin;
+
+            const membersInput = document.getElementById('totalMembersInput');
+            if (membersInput && document.activeElement !== membersInput) {
+                membersInput.value = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
+            }
+
+            // [নতুন যুক্ত] ফলাফল প্রকাশ/লুকানোর বাটন আপডেট
+            const toggleResultsBtn = document.getElementById('toggleResultsBtn');
+            if (toggleResultsBtn) {
+                if (electionData.showResults) {
+                    toggleResultsBtn.className = 'px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-slate-600 hover:bg-slate-700 shadow-sm';
+                    toggleResultsBtn.innerHTML = `<i class="ph-bold ph-eye-slash"></i> ফলাফল লুকান`;
+                } else {
+                    toggleResultsBtn.className = 'px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 shadow-sm';
+                    toggleResultsBtn.innerHTML = `<i class="ph-bold ph-eye"></i> ফলাফল প্রকাশ করুন`;
+                }
+            }
+
+            const toggleBtn = document.getElementById('toggleVotingBtn');
+            if (electionData.isOpen) {
+                toggleBtn.className = 'px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-amber-600 hover:bg-amber-700';
+                toggleBtn.innerHTML = `<i class="ph-bold ph-pause-circle"></i> ভোটিং বন্ধ করুন`;
+            } else {
+                toggleBtn.className = 'px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700';
+                toggleBtn.innerHTML = `<i class="ph-bold ph-play-circle"></i> ভোটিং চালু করুন`;
+            }
+
+            const posContainer = document.getElementById('adminPositionsContainer');
+            posContainer.innerHTML = electionData.positions.map((pos, pIdx) => `
+                <div class="border border-gray-200 rounded-xl p-4 bg-gray-50/50 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <span class="font-bold text-emerald-700 shrink-0">পদ ${toBanglaNumber(pIdx + 1)}:</span>
+                        <input type="text" value="${pos.title}" id="pos-title-${pos.id}" class="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white font-semibold text-gray-800 focus:border-emerald-500 outline-none">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button onclick="updatePositionTitle('${pos.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition">নাম সেভ</button>
+                            <button onclick="deletePosition('${pos.id}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-sm font-medium rounded-lg transition flex items-center gap-1"><i class="ph-bold ph-trash"></i> মুছুন</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pl-0 sm:pl-4">
+                        ${(pos.candidates || []).map(cand => `
+                            <div class="flex items-center gap-2">
+                                <input type="text" value="${cand.name}" id="cand-name-${pos.id}-${cand.id}" class="flex-1 px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-sm focus:border-emerald-500 outline-none">
+                                <span class="text-xs font-semibold text-gray-500 shrink-0 w-14 text-right">${toBanglaNumber(cand.votes || 0)} ভোট</span>
+                                <button onclick="updateCandidateName('${pos.id}', '${cand.id}')" class="p-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition"><i class="ph-bold ph-floppy-disk"></i></button>
+                                <button onclick="deleteCandidate('${pos.id}', '${cand.id}')" class="p-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg transition"><i class="ph-bold ph-trash"></i></button>
+                            </div>
+                        `).join('')}
+                        <div class="flex items-center gap-2 pt-2">
+                            <input type="text" id="new-cand-${pos.id}" placeholder="নতুন প্রার্থীর নাম..." class="flex-1 px-3 py-1.5 rounded-lg border border-dashed border-gray-300 bg-white text-sm focus:border-emerald-500 outline-none">
+                            <button onclick="addCandidate('${pos.id}')" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-900 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1 shrink-0"><i class="ph-bold ph-plus"></i> প্রার্থী যোগ</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const adminList = document.getElementById('adminListContainer');
+            adminList.innerHTML = (electionData.admins || []).map(adm => `
+                <div class="flex items-center justify-between px-4 py-3 bg-white">
+                    <div class="flex items-center gap-2.5">
+                        <i class="ph-fill ph-user-circle text-2xl text-emerald-600"></i>
+                        <span class="font-semibold text-gray-800">${adm.username}</span>
+                        ${adm.username === loggedInAdmin ? '<span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">আপনি</span>' : ''}
+                    </div>
+                    ${adm.username !== 'admin' && adm.username !== loggedInAdmin ? `
+                        <button onclick="deleteAdmin('${adm.username}')" class="px-3 py-1 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition">ডিলিট</button>
+                    ` : '<span class="text-xs text-gray-400">সংরক্ষিত</span>'}
+                </div>
+            `).join('');
+        }
+
+        // [নতুন যুক্ত] ফলাফল প্রকাশ/লুকানোর ক্লিক হ্যান্ডলার
+        document.getElementById('toggleResultsBtn')?.addEventListener('click', async () => {
+            const updated = { ...electionData, showResults: !electionData.showResults };
+            await saveElectionData(updated);
+            showToast(updated.showResults ? 'ফলাফল সবার জন্য প্রকাশ করা হয়েছে!' : 'ফলাফল ভোটারদের জন্য লুকানো হয়েছে!', 'info');
+        });
+
+        document.getElementById('saveMembersBtn').addEventListener('click', async () => {
+            const val = parseInt(document.getElementById('totalMembersInput').value, 10);
+            if (!val || val < 1) return showToast('সঠিক সদস্য সংখ্যা লিখুন!', 'error');
+            await saveElectionData({ ...electionData, totalMembers: val });
+            showToast(`মোট সদস্য সংখ্যা ${toBanglaNumber(val)} জন সেভ হয়েছে!`, 'success');
+        });
+
+        document.getElementById('toggleVotingBtn').addEventListener('click', async () => {
+            const updated = { ...electionData, isOpen: !electionData.isOpen };
+            await saveElectionData(updated);
+            showToast(updated.isOpen ? 'ভোটিং চালু করা হয়েছে!' : 'ভোটিং বন্ধ করা হয়েছে!', 'info');
+        });
+
+        document.getElementById('clearAllLocksBtn').addEventListener('click', async () => {
+            const ok = await showConfirm('সব IP লক খুলবেন?', 'এতে কারও ভোট মুছবে না, শুধু সবার IP লক খুলে যাবে।');
+            if (!ok) return;
+            localStorage.removeItem(DEVICE_VOTE_KEY);
+            await saveElectionData({ ...electionData, voterLocks: {} });
+            showToast('সব IP লক সফলভাবে খোলা হয়েছে!', 'success');
+        });
+
+        document.getElementById('resetVotesBtn').addEventListener('click', async () => {
+            const ok = await showConfirm('সব ভোট রিসেট করবেন?', 'সব প্রার্থীর ভোট ০ হয়ে যাবে, মোট ভোটার ও সব IP লক রিসেট হবে।');
+            if (!ok) return;
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.totalVoters = 0;
+            updated.voterLocks = {};
+            updated.positions.forEach(p => (p.candidates || []).forEach(c => c.votes = 0));
+            localStorage.removeItem(DEVICE_VOTE_KEY);
+            await saveElectionData(updated);
+            showToast('সব ভোট সফলভাবে রিসেট করা হয়েছে!', 'success');
+        });
+
+        document.getElementById('unlockDeviceBtn').addEventListener('click', async () => {
+            await fetchPublicIP();
+            localStorage.removeItem(DEVICE_VOTE_KEY);
+            const updated = JSON.parse(JSON.stringify(electionData));
+            if (updated.voterLocks && currentPublicIP && updated.voterLocks[currentPublicIP]) {
+                delete updated.voterLocks[currentPublicIP];
+                await saveElectionData(updated);
+            } else {
+                renderBallot();
+            }
+            showToast('এই ডিভাইস/IP-এর লক খোলা হয়েছে।', 'success');
+        });
+
+        window.updatePositionTitle = async function(posId) {
+            const val = document.getElementById(`pos-title-${posId}`).value.trim();
+            if (!val) return showToast('পদের নাম খালি রাখা যাবে না!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            if (pos) pos.title = val;
+            await saveElectionData(updated);
+            showToast('পদের নাম আপডেট হয়েছে!', 'success');
+        };
+
+        document.getElementById('addPositionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('newPositionTitle');
+            const title = input.value.trim();
+            if (!title) return showToast('নতুন পদের নাম লিখুন!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.positions.push({ id: `pos_${Date.now()}`, title, candidates: [] });
+            await saveElectionData(updated);
+            input.value = '';
+            showToast('নতুন পদ যোগ করা হয়েছে!', 'success');
+        });
+
+        window.deletePosition = async function(posId) {
+            const ok = await showConfirm('পদ ডিলিট করবেন?', 'এই পদটি এবং এর সকল প্রার্থী ও ভোট মুছে যাবে।');
+            if (!ok) return;
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.positions = updated.positions.filter(p => p.id !== posId);
+            await saveElectionData(updated);
+            showToast('পদটি মুছে ফেলা হয়েছে!', 'success');
+        };
+
+        window.updateCandidateName = async function(posId, candId) {
+            const val = document.getElementById(`cand-name-${posId}-${candId}`).value.trim();
+            if (!val) return showToast('প্রার্থীর নাম খালি রাখা যাবে না!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            const cand = pos?.candidates?.find(c => c.id === candId);
+            if (cand) cand.name = val;
+            await saveElectionData(updated);
+            showToast('প্রার্থীর নাম আপডেট হয়েছে!', 'success');
+        };
+
+        window.addCandidate = async function(posId) {
+            const input = document.getElementById(`new-cand-${posId}`);
+            const val = input.value.trim();
+            if (!val) return showToast('নতুন প্রার্থীর নাম লিখুন!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            if (pos) {
+                pos.candidates = pos.candidates || [];
+                pos.candidates.push({ id: `c_${Date.now()}`, name: val, votes: 0 });
+            }
+            await saveElectionData(updated);
+            input.value = '';
+            showToast('নতুন প্রার্থী যোগ করা হয়েছে!', 'success');
+        };
+
+        window.deleteCandidate = async function(posId, candId) {
+            const ok = await showConfirm('প্রার্থী ডিলিট করবেন?', 'এই প্রার্থী ও তার ভোট মুছে যাবে।');
+            if (!ok) return;
+            const updated = JSON.parse(JSON.stringify(electionData));
+            const pos = updated.positions.find(p => p.id === posId);
+            if (pos) pos.candidates = (pos.candidates || []).filter(c => c.id !== candId);
+            await saveElectionData(updated);
+            showToast('প্রার্থী মুছে ফেলা হয়েছে!', 'success');
+        };
+
+        document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('newAdminUser').value.trim();
+            const password = document.getElementById('newAdminPass').value.trim();
+            if (!username || !password) return;
+            if ((electionData.admins || []).some(a => a.username === username)) return showToast('এই ইউজারনেম ইতিমধ্যে আছে!', 'error');
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.admins.push({ username, password });
+            await saveElectionData(updated);
+            e.target.reset();
+            showToast('নতুন অ্যাডমিন যোগ করা হয়েছে!', 'success');
+        });
+
+        window.deleteAdmin = async function(username) {
+            const ok = await showConfirm('অ্যাডমিন ডিলিট করবেন?', `"${username}" কে অ্যাডমিন তালিকা থেকে মুছে ফেলা হবে?`);
+            if (!ok) return;
+            const updated = JSON.parse(JSON.stringify(electionData));
+            updated.admins = (updated.admins || []).filter(a => a.username !== username);
+            await saveElectionData(updated);
+            showToast('অ্যাডমিন ডিলিট করা হয়েছে!', 'success');
+        };
+
+        // --- Refresh System ---
+        function triggerRefresh() {
+            const icon = document.getElementById('refreshBtnIcon');
+            if (icon) icon.classList.add('animate-spin');
+            setTimeout(() => window.location.reload(), 200);
+        }
+
+        document.getElementById('manualRefreshBtn')?.addEventListener('click', triggerRefresh);
+
+        function initPullToRefresh() {
+            const bar = document.getElementById('ptrBar');
+            const text = document.getElementById('ptrText');
+            const icon = document.getElementById('ptrIcon');
+            if (!bar || !text || !icon) return;
+
+            let startY = 0;
+            let pulling = false;
+            let refreshing = false;
+            const threshold = 110;
+
+            const resetBar = () => {
+                bar.style.height = '0px';
+                icon.className = 'ph-bold ph-arrow-down text-lg transition-transform duration-200';
+                text.textContent = 'রিফ্রেশ করতে নিচে টানুন...';
+                pulling = false;
+            };
+
+            window.addEventListener('touchstart', (e) => {
+                if (refreshing || window.scrollY > 0) return;
+                if (document.getElementById('confirmModal')?.classList.contains('flex')) return;
+                startY = e.touches[0].clientY;
+                pulling = true;
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!pulling || refreshing) return;
+                if (window.scrollY > 0) { resetBar(); return; }
+                const diff = e.touches[0].clientY - startY;
+                if (diff > 12) {
+                    bar.style.height = Math.min(diff * 0.52, 60) + 'px';
+                    if (diff >= threshold) {
+                        text.textContent = 'ছেড়ে দিন, রিফ্রেশ হবে...';
+                        icon.classList.add('ready');
+                    } else {
+                        text.textContent = 'রিফ্রেশ করতে নিচে টানুন...';
+                        icon.classList.remove('ready');
+                    }
+                }
+            }, { passive: true });
+
+            const finishTouch = (e) => {
+                if (!pulling || refreshing) return;
+                const endY = e.changedTouches?.[0]?.clientY ?? startY;
+                const diff = endY - startY;
+                pulling = false;
+
+                if (diff >= threshold && window.scrollY === 0) {
+                    refreshing = true;
+                    bar.style.height = '48px';
+                    text.textContent = 'রিফ্রেশ হচ্ছে...';
+                    icon.className = 'ph-bold ph-spinner animate-spin text-lg';
+                    setTimeout(() => window.location.reload(), 220);
+                } else {
+                    resetBar();
+                }
+            };
+
+            window.addEventListener('touchend', finishTouch, { passive: true });
+            window.addEventListener('touchcancel', resetBar, { passive: true });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initPullToRefresh();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
