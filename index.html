@@ -16,6 +16,7 @@
         body {
             font-family: 'Hind Siliguri', sans-serif;
             background-color: #f3f4f6;
+            overscroll-behavior-y: contain;
         }
         /* কাস্টম রেডিও কার্ড স্টাইল */
         .candidate-radio:checked + .candidate-card {
@@ -35,9 +36,32 @@
             border-radius: 50%;
             background: white;
         }
+        /* Pull to Refresh ইন্ডিকেটর */
+        #ptrBar {
+            height: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #065f46;
+            color: #ecfdf5;
+            font-size: 14px;
+            font-weight: 600;
+            transition: height 0.18s ease;
+        }
+        #ptrIcon.ready {
+            transform: rotate(180deg);
+        }
     </style>
 </head>
 <body class="text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Pull to Refresh বার -->
+    <div id="ptrBar" aria-hidden="true">
+        <i id="ptrIcon" class="ph-bold ph-arrow-down text-lg transition-transform duration-200"></i>
+        <span id="ptrText">রিফ্রেশ করতে নিচে টানুন...</span>
+    </div>
 
     <!-- লোডিং ওভারলে -->
     <div id="loadingOverlay" class="fixed inset-0 bg-white/90 z-50 flex flex-col items-center justify-center">
@@ -82,6 +106,10 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <button id="manualRefreshBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white transition" title="ডেটা ও পেজ রিফ্রেশ করুন">
+                        <i id="refreshBtnIcon" class="ph-bold ph-arrows-clockwise text-sm"></i>
+                        রিফ্রেশ
+                    </button>
                     <span id="votingStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/30 border border-white/30 text-white">
                         <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
                         ভোটিং চলছে
@@ -124,7 +152,7 @@
                     <i class="ph-fill ph-check-circle text-5xl"></i>
                 </div>
                 <h2 class="text-2xl font-bold text-emerald-900 mb-2">আপনার ভোট সফলভাবে গ্রহণ করা হয়েছে!</h2>
-                <p class="text-emerald-700 text-base mb-6">আপনি ইতিমধ্যে ভোট দিয়েছেন। এই ডিভাইস থেকে পুনরায় ভোট দেওয়া যাবে না।</p>
+                <p class="text-emerald-700 text-base mb-6">আপনি ইতিমধ্যে প্রতিটি পদের জন্য ভোট দিয়েছেন। এই ডিভাইস/কানেকশন থেকে পুনরায় ভোট দেওয়া যাবে না।</p>
                 <button onclick="switchTab('results')" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow transition">
                     <i class="ph-bold ph-chart-bar"></i> লাইভ ফলাফল দেখুন
                 </button>
@@ -135,7 +163,7 @@
                 <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
                     <i class="ph-fill ph-info text-blue-600 text-xl mt-0.5 shrink-0"></i>
                     <p class="text-sm text-blue-900">
-                        <strong>নির্দেশনা:</strong> প্রতিটি পদের জন্য আপনি শুধুমাত্র <strong>১ জন</strong> পছন্দের প্রার্থীকে ভোট দিতে পারবেন। প্রার্থী নির্বাচন করে নিচে <strong>"ভোট জমা দিন"</strong> বাটনে ক্লিক করুন। কোনো লগইন প্রয়োজন নেই।
+                        <strong>নির্দেশনা:</strong> কোড/টোকেন ছাড়াই ভোট দিতে পারবেন। প্রতিটি পদের জন্য শুধুমাত্র <strong>১ জন</strong> প্রার্থী নির্বাচন করুন (যেমন ১০টি পদ থাকলে ১০টি পদে ১টি করে ভোট)। শেষে <strong>"ভোট জমা দিন"</strong> চাপুন।
                     </p>
                 </div>
 
@@ -164,7 +192,7 @@
                     </div>
                     <div>
                         <p class="text-xs text-gray-500 font-medium">মোট সদস্য</p>
-                        <p class="text-2xl font-bold text-gray-900">৫৪ জন</p>
+                        <p id="totalMembersDisplay" class="text-2xl font-bold text-gray-900">৫৭ জন</p>
                     </div>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
@@ -230,6 +258,19 @@
                     </button>
                 </div>
 
+                <!-- মোট সদস্য সংখ্যা এডিট -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+                        <i class="ph-fill ph-users-three text-emerald-600"></i> মোট সদস্য সংখ্যা পরিবর্তন
+                    </h3>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="number" id="totalMembersInput" min="1" max="100000" class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none" placeholder="মোট সদস্য সংখ্যা (যেমন: ৫৭)">
+                        <button id="saveMembersBtn" type="button" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 shrink-0">
+                            <i class="ph-bold ph-floppy-disk"></i> সদস্য সংখ্যা সেভ করুন
+                        </button>
+                    </div>
+                </div>
+
                 <!-- ভোটিং কন্ট্রোল প্যানেল -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
                     <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -245,7 +286,7 @@
                         <button id="resetVotesBtn" class="px-5 py-2.5 rounded-xl font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition flex items-center gap-2">
                             <i class="ph-bold ph-trash"></i> সব ভোট রিসেট করুন
                         </button>
-                        <button id="unlockDeviceBtn" class="px-5 py-2.5 rounded-xl font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-2" title="টেস্টিংয়ের জন্য এই ডিভাইসের ভোট লক খুলুন">
+                        <button id="unlockDeviceBtn" class="px-5 py-2.5 rounded-xl font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-2" title="টেস্টিংয়ের জন্য এই ডিভাইস/লকের ভোট লক খুলুন">
                             <i class="ph-bold ph-arrow-counter-clockwise"></i> এই ডিভাইসের লক খুলুন
                         </button>
                     </div>
@@ -312,12 +353,15 @@
             measurementId: "G-C028TTC4RH"
         };
 
-        const TOTAL_MEMBERS = 54;
-        const DEVICE_VOTE_KEY = 'belgachi_vote_device_voted_v1';
+        const DEFAULT_TOTAL_MEMBERS = 57;
+        const DEVICE_VOTE_KEY = 'belgachi_vote_device_voted_v2';
+        const DEVICE_FP_KEY = 'belgachi_vote_fp_key_v1';
 
         const DEFAULT_ELECTION_DATA = {
             isOpen: true,
+            totalMembers: DEFAULT_TOTAL_MEMBERS,
             totalVoters: 0,
+            voterLocks: {},
             positions: [
                 {
                     id: 'pos_1',
@@ -388,6 +432,34 @@
         let electionData = JSON.parse(JSON.stringify(DEFAULT_ELECTION_DATA));
         let loggedInAdmin = null;
         let currentTab = 'vote';
+
+        function getDeviceFingerprintKey() {
+            let existing = localStorage.getItem(DEVICE_FP_KEY);
+            if (!existing) {
+                const raw = [
+                    navigator.userAgent || '',
+                    navigator.language || '',
+                    screen.width || '',
+                    screen.height || '',
+                    Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+                    Math.random().toString(36).slice(2, 10)
+                ].join('|');
+                let hash = 0;
+                for (let i = 0; i < raw.length; i++) {
+                    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+                    hash |= 0;
+                }
+                existing = 'fp_' + Math.abs(hash).toString(36);
+                localStorage.setItem(DEVICE_FP_KEY, existing);
+            }
+            return existing;
+        }
+
+        function hasDeviceAlreadyVoted() {
+            if (localStorage.getItem(DEVICE_VOTE_KEY) === 'true') return true;
+            const fp = getDeviceFingerprintKey();
+            return Boolean(electionData.voterLocks && electionData.voterLocks[fp]);
+        }
 
         function toBanglaNumber(num) {
             const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -461,36 +533,48 @@
             btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // Firebase Realtime Database ইনিশিয়ালাইজেশন
         async function initFirebase() {
+            const overlay = document.getElementById('loadingOverlay');
+            const safetyTimer = setTimeout(() => {
+                overlay.classList.add('hidden');
+                renderAll();
+            }, 5000);
+
             try {
                 const app = initializeApp(firebaseConfig);
                 db = getDatabase(app);
                 electionRef = ref(db, 'belgachi_election/main');
 
                 onValue(electionRef, async (snapshot) => {
+                    clearTimeout(safetyTimer);
                     if (snapshot.exists()) {
                         const val = snapshot.val();
                         electionData = {
                             isOpen: val.isOpen !== undefined ? val.isOpen : true,
+                            totalMembers: Number(val.totalMembers) > 0 ? Number(val.totalMembers) : DEFAULT_TOTAL_MEMBERS,
                             totalVoters: val.totalVoters || 0,
+                            voterLocks: val.voterLocks && typeof val.voterLocks === 'object' ? val.voterLocks : {},
                             positions: Array.isArray(val.positions) ? val.positions : [],
                             admins: Array.isArray(val.admins) ? val.admins : DEFAULT_ELECTION_DATA.admins
                         };
                         renderAll();
-                        document.getElementById('loadingOverlay').classList.add('hidden');
+                        overlay.classList.add('hidden');
                     } else {
                         await set(electionRef, DEFAULT_ELECTION_DATA);
+                        renderAll();
+                        overlay.classList.add('hidden');
                     }
                 }, (error) => {
+                    clearTimeout(safetyTimer);
                     console.error("Realtime DB error:", error);
-                    document.getElementById('loadingOverlay').classList.add('hidden');
+                    overlay.classList.add('hidden');
                     renderAll();
                     showToast('ডাটাবেসের সাথে সংযোগ করতে সমস্যা হয়েছে।', 'error');
                 });
             } catch (err) {
+                clearTimeout(safetyTimer);
                 console.error("Init error:", err);
-                document.getElementById('loadingOverlay').classList.add('hidden');
+                overlay.classList.add('hidden');
                 renderAll();
             }
         }
@@ -528,7 +612,7 @@
         }
 
         function renderBallot() {
-            const hasVoted = localStorage.getItem(DEVICE_VOTE_KEY) === 'true';
+            const hasVoted = hasDeviceAlreadyVoted();
             const closedBanner = document.getElementById('votingClosedBanner');
             const votedBanner = document.getElementById('alreadyVotedBanner');
             const form = document.getElementById('votingForm');
@@ -592,7 +676,7 @@
             document.getElementById('selectedCount').textContent = toBanglaNumber(count);
         };
 
-        // ভোট জমা দেওয়া (Realtime DB Transaction)
+        // ভোট জমা দেওয়া (প্রতি পদে ১টি ভোট + ডিভাইস/ফিংগারপ্রিন্ট লক)
         document.getElementById('votingForm').addEventListener('submit', async (e) => {
             e.preventDefault();
 
@@ -600,8 +684,9 @@
                 showToast('ভোটিং বর্তমানে বন্ধ আছে!', 'error');
                 return;
             }
-            if (localStorage.getItem(DEVICE_VOTE_KEY) === 'true') {
-                showToast('আপনি ইতিমধ্যে ভোট দিয়েছেন।', 'error');
+            if (hasDeviceAlreadyVoted()) {
+                showToast('এই ডিভাইস থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে।', 'error');
+                renderBallot();
                 return;
             }
 
@@ -615,6 +700,7 @@
                 return;
             }
 
+            const fp = getDeviceFingerprintKey();
             const btn = document.getElementById('submitVoteBtn');
             btn.disabled = true;
             btn.innerHTML = `<div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> জমা হচ্ছে...`;
@@ -626,6 +712,11 @@
                         if (currentData.isOpen === false) {
                             throw new Error("CLOSED");
                         }
+                        currentData.voterLocks = currentData.voterLocks || {};
+                        if (currentData.voterLocks[fp]) {
+                            throw new Error("ALREADY_VOTED");
+                        }
+                        currentData.voterLocks[fp] = Date.now();
                         currentData.totalVoters = (currentData.totalVoters || 0) + 1;
                         currentData.positions = (currentData.positions || []).map(pos => {
                             const chosenId = selectedMap[pos.id];
@@ -649,7 +740,15 @@
                 renderAll();
             } catch (err) {
                 console.error(err);
-                showToast(err.message === 'CLOSED' ? 'ভোটিং বন্ধ হয়ে গেছে!' : 'ভোট জমা দিতে সমস্যা হয়েছে।', 'error');
+                if (err.message === 'CLOSED') {
+                    showToast('ভোটিং বন্ধ হয়ে গেছে!', 'error');
+                } else if (err.message === 'ALREADY_VOTED') {
+                    localStorage.setItem(DEVICE_VOTE_KEY, 'true');
+                    showToast('এই ডিভাইস থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে।', 'error');
+                    renderBallot();
+                } else {
+                    showToast('ভোট জমা দিতে সমস্যা হয়েছে।', 'error');
+                }
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i class="ph-bold ph-paper-plane-right text-lg"></i> ভোট জমা দিন`;
@@ -657,9 +756,11 @@
         });
 
         function renderResults() {
+            const totalMembers = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
             const totalVoters = electionData.totalVoters || 0;
-            const turnout = Math.min(100, Math.round((totalVoters / TOTAL_MEMBERS) * 100));
+            const turnout = Math.min(100, Math.round((totalVoters / totalMembers) * 100));
 
+            document.getElementById('totalMembersDisplay').textContent = `${toBanglaNumber(totalMembers)} জন`;
             document.getElementById('totalVotersDisplay').textContent = `${toBanglaNumber(totalVoters)} জন`;
             document.getElementById('turnoutPercentDisplay').textContent = `${toBanglaNumber(turnout)}%`;
 
@@ -703,8 +804,8 @@
             }).join('');
         }
 
-        // CSV / Excel এক্সপোর্ট ফাংশন
         function exportResultsToCSV() {
+            const totalMembers = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
             const rows = [
                 ['পদ', 'প্রার্থী', 'ভোট সংখ্যা', 'শতকরা (%)', 'মোট প্রদত্ত ভোটার', 'মোট সদস্য']
             ];
@@ -724,7 +825,7 @@
                         votes,
                         `${pct}%`,
                         totalVoters,
-                        TOTAL_MEMBERS
+                        totalMembers
                     ]);
                 });
             });
@@ -751,7 +852,6 @@
 
         document.getElementById('exportCsvBtn').addEventListener('click', exportResultsToCSV);
 
-        // অ্যাডমিন লগইন
         document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
             e.preventDefault();
             const user = document.getElementById('adminUsernameInput').value.trim();
@@ -790,6 +890,11 @@
             loginView.classList.add('hidden');
             dashView.classList.remove('hidden');
             document.getElementById('currentAdminName').textContent = loggedInAdmin;
+
+            const membersInput = document.getElementById('totalMembersInput');
+            if (membersInput && document.activeElement !== membersInput) {
+                membersInput.value = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
+            }
 
             const toggleBtn = document.getElementById('toggleVotingBtn');
             if (electionData.isOpen) {
@@ -847,6 +952,16 @@
             `).join('');
         }
 
+        document.getElementById('saveMembersBtn').addEventListener('click', async () => {
+            const val = parseInt(document.getElementById('totalMembersInput').value, 10);
+            if (!val || val < 1) {
+                return showToast('সঠিক সদস্য সংখ্যা লিখুন!', 'error');
+            }
+            const updated = { ...electionData, totalMembers: val };
+            await saveElectionData(updated);
+            showToast(`মোট সদস্য সংখ্যা ${toBanglaNumber(val)} জন সেভ হয়েছে!`, 'success');
+        });
+
         document.getElementById('toggleVotingBtn').addEventListener('click', async () => {
             const updated = { ...electionData, isOpen: !electionData.isOpen };
             await saveElectionData(updated);
@@ -854,18 +969,27 @@
         });
 
         document.getElementById('resetVotesBtn').addEventListener('click', async () => {
-            const ok = await showConfirm('সব ভোট রিসেট করবেন?', 'সব প্রার্থীর ভোট ০ হয়ে যাবে এবং মোট ভোটার সংখ্যা রিসেট হবে।');
+            const ok = await showConfirm('সব ভোট রিসেট করবেন?', 'সব প্রার্থীর ভোট ০ হয়ে যাবে, মোট ভোটার ও ডিভাইস লক রিসেট হবে।');
             if (!ok) return;
             const updated = JSON.parse(JSON.stringify(electionData));
             updated.totalVoters = 0;
+            updated.voterLocks = {};
             updated.positions.forEach(p => (p.candidates || []).forEach(c => c.votes = 0));
+            localStorage.removeItem(DEVICE_VOTE_KEY);
             await saveElectionData(updated);
             showToast('সব ভোট সফলভাবে রিসেট করা হয়েছে!', 'success');
         });
 
-        document.getElementById('unlockDeviceBtn').addEventListener('click', () => {
+        document.getElementById('unlockDeviceBtn').addEventListener('click', async () => {
+            const fp = getDeviceFingerprintKey();
             localStorage.removeItem(DEVICE_VOTE_KEY);
-            renderBallot();
+            const updated = JSON.parse(JSON.stringify(electionData));
+            if (updated.voterLocks && updated.voterLocks[fp]) {
+                delete updated.voterLocks[fp];
+                await saveElectionData(updated);
+            } else {
+                renderBallot();
+            }
             showToast('এই ডিভাইসের ভোট লক খোলা হয়েছে।', 'success');
         });
 
@@ -965,7 +1089,89 @@
             showToast('অ্যাডমিন ডিলিট করা হয়েছে!', 'success');
         };
 
-        window.addEventListener('DOMContentLoaded', initFirebase);
+        // --- Refresh System (Pull-to-Refresh + Manual Button) ---
+        function triggerRefresh() {
+            const icon = document.getElementById('refreshBtnIcon');
+            if (icon) icon.classList.add('animate-spin');
+            renderAll();
+            setTimeout(() => {
+                window.location.reload();
+            }, 220);
+        }
+
+        document.getElementById('manualRefreshBtn')?.addEventListener('click', triggerRefresh);
+
+        function initPullToRefresh() {
+            const bar = document.getElementById('ptrBar');
+            const text = document.getElementById('ptrText');
+            const icon = document.getElementById('ptrIcon');
+            if (!bar || !text || !icon) return;
+
+            let startY = 0;
+            let pulling = false;
+            let refreshing = false;
+            const threshold = 110;
+
+            const resetBar = () => {
+                bar.style.height = '0px';
+                icon.className = 'ph-bold ph-arrow-down text-lg transition-transform duration-200';
+                text.textContent = 'রিফ্রেশ করতে নিচে টানুন...';
+                pulling = false;
+            };
+
+            window.addEventListener('touchstart', (e) => {
+                if (refreshing || window.scrollY > 0) return;
+                if (document.getElementById('confirmModal')?.classList.contains('flex')) return;
+                startY = e.touches[0].clientY;
+                pulling = true;
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!pulling || refreshing) return;
+                if (window.scrollY > 0) {
+                    resetBar();
+                    return;
+                }
+                const diff = e.touches[0].clientY - startY;
+                if (diff > 12) {
+                    bar.style.height = Math.min(diff * 0.52, 60) + 'px';
+                    if (diff >= threshold) {
+                        text.textContent = 'ছেড়ে দিন, রিফ্রেশ হবে...';
+                        icon.classList.add('ready');
+                    } else {
+                        text.textContent = 'রিফ্রেশ করতে নিচে টানুন...';
+                        icon.classList.remove('ready');
+                    }
+                }
+            }, { passive: true });
+
+            const finishTouch = (e) => {
+                if (!pulling || refreshing) return;
+                const endY = e.changedTouches?.[0]?.clientY ?? startY;
+                const diff = endY - startY;
+                pulling = false;
+
+                if (diff >= threshold && window.scrollY === 0) {
+                    refreshing = true;
+                    bar.style.height = '48px';
+                    text.textContent = 'রিফ্রেশ হচ্ছে...';
+                    icon.className = 'ph-bold ph-spinner animate-spin text-lg';
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 220);
+                } else {
+                    resetBar();
+                }
+            };
+
+            window.addEventListener('touchend', finishTouch, { passive: true });
+            window.addEventListener('touchcancel', resetBar, { passive: true });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initPullToRefresh();
+            initFirebase();
+        });
     </script>
 </body>
 </html>
