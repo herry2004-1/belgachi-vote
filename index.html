@@ -17,6 +17,7 @@
             font-family: 'Hind Siliguri', sans-serif;
             background-color: #f3f4f6;
             overscroll-behavior-y: contain;
+        
         }
         .candidate-radio:checked + .candidate-card {
             border-color: #059669;
@@ -138,7 +139,7 @@
                     <i class="ph-fill ph-lock-key text-3xl"></i>
                 </div>
                 <h2 class="text-xl font-bold text-amber-900 mb-1">ভোটিং বর্তমানে বন্ধ আছে</h2>
-                <p class="text-amber-700 text-sm">অ্যাডমিন ভোটিং পুনরায় চালু না করা পর্যন্ত ভোট দেওয়া যাবে না।</p>
+                <p class="text-amber-700 text-sm">অ্যাডমিন ভোটিং পুনরায় চালু না করা পর্যন্ত ভোট দেওয়া যাবে না। আপনি ফলাফল ট্যাবে গিয়ে বর্তমান ফলাফল দেখতে পারেন।</p>
             </div>
 
             <div id="alreadyVotedBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center shadow-sm">
@@ -148,7 +149,7 @@
                 <h2 class="text-2xl font-bold text-emerald-900 mb-2">আপনার ভোট সফলভাবে গ্রহণ করা হয়েছে!</h2>
                 <p class="text-emerald-700 text-base mb-6">আপনার ডিভাইস/IP থেকে ইতিমধ্যে ভোট দেওয়া হয়েছে। এই ডিভাইস থেকে অন্য ব্রাউজারেও আর কোনো ভোট প্রদান করা যাবে না।</p>
                 <button onclick="switchTab('results')" class="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow transition">
-                    <i class="ph-bold ph-chart-bar"></i> ফলাফল ট্যাবে যান
+                    <i class="ph-bold ph-chart-bar"></i> লাইভ ফলাফল দেখুন
                 </button>
             </div>
 
@@ -175,22 +176,22 @@
 
         <!-- ২. লাইভ ফলাফল ট্যাব -->
         <section id="tab-results" class="tab-content hidden space-y-6">
-            <!-- [নতুন যুক্ত] ফলাফল লুকানো থাকলে ভোটারদের জন্য ব্যানার -->
+            <!-- ফলাফল লুকানো থাকলে সাধারণ ভোটারদের জন্য ব্যানার -->
             <div id="resultsHiddenBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-8 text-center shadow-sm">
                 <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="ph-fill ph-eye-slash text-4xl"></i>
                 </div>
                 <h2 class="text-2xl font-bold text-indigo-900 mb-2">ফলাফল এখনো প্রকাশ করা হয়নি</h2>
-                <p class="text-indigo-700 text-base max-w-md mx-auto">নির্বাচনের উত্তেজনা ও স্বচ্ছতা ধরে রাখতে ফলাফল এখন লুকানো আছে। অ্যাডমিন প্রকাশ করলেই এখানে দেখা যাবে।</p>
+                <p class="text-indigo-700 text-base max-w-md mx-auto">নির্বাচনের উত্তেজনা ও স্বচ্ছতা ধরে রাখতে লাইভ ফলাফল এখন লুকানো আছে। অ্যাডমিন ফলাফল প্রকাশ করলেই এখানে দেখা যাবে।</p>
             </div>
 
-            <!-- [নতুন যুক্ত] শুধু অ্যাডমিন প্রিভিউ দেখছেন এমন নোটিশ -->
+            <!-- শুধু অ্যাডমিন প্রিভিউ দেখছেন এমন নোটিশ -->
             <div id="adminResultsPreviewBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-center gap-2.5 text-amber-900 text-sm font-medium">
                 <i class="ph-fill ph-shield-warning text-amber-600 text-xl shrink-0"></i>
                 <span>ফলাফল ভোটারদের জন্য <strong>লুকানো</strong> আছে। আপনি অ্যাডমিন হিসেবে লগইন থাকায় প্রিভিউ দেখছেন।</span>
             </div>
 
-            <!-- [নতুন যুক্ত] ফলাফল কন্টেন্ট র‍্যাপার -->
+            <!-- ফলাফল কন্টেন্ট র‍্যাপার -->
             <div id="resultsContentWrapper" class="space-y-6">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
@@ -281,15 +282,14 @@
                         <i class="ph-fill ph-sliders text-emerald-600"></i> ভোটিং কন্ট্রোল, ফলাফল ও IP লক
                     </h3>
                     <div class="flex flex-wrap gap-3">
-                        <!-- [নতুন যুক্ত] ফলাফল প্রকাশ/লুকানোর বাটন -->
                         <button id="toggleResultsBtn" type="button" class="px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 shadow-sm">
                             <i class="ph-bold ph-eye"></i> ফলাফল প্রকাশ করুন
                         </button>
-                        <button id="toggleVotingBtn" class="px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-amber-600 hover:bg-amber-700">
-                            <i class="ph-bold ph-pause-circle"></i> ভোটিং বন্ধ করুন
-                        </button>
                         <button id="exportCsvBtn" class="px-5 py-2.5 rounded-xl font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition flex items-center gap-2 shadow-sm">
                             <i class="ph-bold ph-file-csv text-lg"></i> Excel/CSV ডাউনলোড
+                        </button>
+                        <button id="toggleVotingBtn" class="px-5 py-2.5 rounded-xl font-semibold text-white transition flex items-center gap-2 bg-amber-600 hover:bg-amber-700">
+                            <i class="ph-bold ph-pause-circle"></i> ভোটিং বন্ধ করুন
                         </button>
                         <button id="unlockDeviceBtn" class="px-5 py-2.5 rounded-xl font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-2">
                             <i class="ph-bold ph-arrow-counter-clockwise"></i> এই ডিভাইসের লক খুলুন
@@ -366,7 +366,7 @@
 
         const DEFAULT_ELECTION_DATA = {
             isOpen: true,
-            showResults: false, // [নতুন যুক্ত] ডিফল্টভাবে ফলাফল লুকানো থাকবে
+            showResults: false,
             totalMembers: DEFAULT_TOTAL_MEMBERS,
             totalVoters: 0,
             voterLocks: {},
@@ -389,6 +389,7 @@
         let currentTab = 'vote';
         let currentPublicIP = '';
 
+        // পাবলিক IP সংগ্রহ (সব ব্রাউজারে একই IP থাকে)
         async function fetchPublicIP() {
             if (currentPublicIP) return currentPublicIP;
             try {
@@ -503,7 +504,7 @@
                         const val = snapshot.val();
                         electionData = {
                             isOpen: val.isOpen !== undefined ? val.isOpen : true,
-                            showResults: val.showResults === true, // [নতুন যুক্ত]
+                            showResults: val.showResults === true,
                             totalMembers: Number(val.totalMembers) > 0 ? Number(val.totalMembers) : DEFAULT_TOTAL_MEMBERS,
                             totalVoters: val.totalVoters || 0,
                             voterLocks: val.voterLocks && typeof val.voterLocks === 'object' ? val.voterLocks : {},
@@ -711,17 +712,12 @@
         });
 
         function renderResults() {
-            // [নতুন যুক্ত] অ্যাডমিন প্রকাশ না করলে ভোটারদের কাছে ফলাফল লুকানো থাকবে
-            const hiddenBanner = document.getElementById('resultsHiddenBanner');
-            const previewBanner = document.getElementById('adminResultsPreviewBanner');
-            const contentWrapper = document.getElementById('resultsContentWrapper');
-
             const isPublic = electionData.showResults === true;
             const isAdmin = Boolean(loggedInAdmin);
 
-            hiddenBanner?.classList.toggle('hidden', isPublic || isAdmin);
-            previewBanner?.classList.toggle('hidden', isPublic || !isAdmin);
-            contentWrapper?.classList.toggle('hidden', !isPublic && !isAdmin);
+            document.getElementById('resultsHiddenBanner')?.classList.toggle('hidden', isPublic || isAdmin);
+            document.getElementById('adminResultsPreviewBanner')?.classList.toggle('hidden', isPublic || !isAdmin);
+            document.getElementById('resultsContentWrapper')?.classList.toggle('hidden', !isPublic && !isAdmin);
             if (!isPublic && !isAdmin) return;
 
             const totalMembers = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
@@ -846,7 +842,6 @@
                 membersInput.value = Number(electionData.totalMembers) > 0 ? Number(electionData.totalMembers) : DEFAULT_TOTAL_MEMBERS;
             }
 
-            // [নতুন যুক্ত] ফলাফল প্রকাশ/লুকানোর বাটন আপডেট
             const toggleResultsBtn = document.getElementById('toggleResultsBtn');
             if (toggleResultsBtn) {
                 if (electionData.showResults) {
@@ -910,7 +905,6 @@
             `).join('');
         }
 
-        // [নতুন যুক্ত] ফলাফল প্রকাশ/লুকানোর ক্লিক হ্যান্ডলার
         document.getElementById('toggleResultsBtn')?.addEventListener('click', async () => {
             const updated = { ...electionData, showResults: !electionData.showResults };
             await saveElectionData(updated);
@@ -1052,7 +1046,7 @@
             showToast('অ্যাডমিন ডিলিট করা হয়েছে!', 'success');
         };
 
-        // --- Refresh System ---
+        // --- Refresh System (Pull-to-Refresh + Button) ---
         function triggerRefresh() {
             const icon = document.getElementById('refreshBtnIcon');
             if (icon) icon.classList.add('animate-spin');
